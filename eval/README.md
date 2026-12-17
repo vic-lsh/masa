@@ -12,3 +12,9 @@ experiment rather than its location in a paper.
 The configuration under `exp/<app>/in/<experiment>/` is the source of truth.
 Wrappers accept and forward normal runner flags such as `--k8s`, `--kind`,
 `--plot`, `--dry-run`, and `--rm-data`.
+
+## Baselines on other machines
+
+The shipped Rajomon parameters fit the machines of the paper. Before running an experiment that compares Masa with
+the Rajomon baselines elsewhere, tune them with `eval/tuning/tune_baselines.sh <app> <experiment>` (see
+[tuning/README.md](tuning/README.md)).
