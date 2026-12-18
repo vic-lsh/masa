@@ -31,5 +31,10 @@ trials are fixed starting points. Read
 `optimization_log.csv` in the study folder; if the best trial is one of the last three, run the script again with more
 iterations (a study continues where it stopped).
 
+One trial measures each load once for 30 s, and the result of a Rajomon baseline varies between repeats: on a
+cluster of four small machines the same parameter set scored 457 in one study and 338 in another. Treat trials
+whose objectives are close as equal, and run the experiment itself a few times before reading a small difference
+between the tuned baselines and Masa.
+
 Fairness: Masa's own parameters (`pred`) are not changed by this script. `exp_runner optimize-pred` tunes them with
 the same kind of search; report which of the two were tuned on your machines.
