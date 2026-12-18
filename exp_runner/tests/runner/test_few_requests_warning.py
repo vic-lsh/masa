@@ -5,9 +5,7 @@ from exp_runner.runner.experiment_driver import ExpDriver
 
 def _warn(tmp_path, caplog):
     with caplog.at_level(logging.WARNING, logger="exp_runner.runner.experiment_driver"):
-        ExpDriver._warn_on_few_requests(
-            ExpDriver, "sched_fifo,ac_rajomon", tmp_path
-        )
+        ExpDriver._warn_on_few_requests(ExpDriver, "sched_fifo,ac_rajomon", tmp_path)
     return [r.getMessage() for r in caplog.records]
 
 
