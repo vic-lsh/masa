@@ -4,6 +4,7 @@ Kubernetes operations manager for deploying and managing experiments on K8s.
 
 import json
 import logging
+import os
 import subprocess
 import tempfile
 import threading
@@ -375,7 +376,9 @@ class K8sManager(DeploymentManager):
             cmd.extend(["-f", values_path])
 
         # Wait for deployment
-        cmd.extend(["--wait", "--timeout", "300s"])
+        # A cluster of several small machines can need longer than the default
+        # to pull images and pass readiness; MASA_HELM_TIMEOUT overrides it.
+        cmd.extend(["--wait", "--timeout", os.environ.get("MASA_HELM_TIMEOUT", "300s")])
 
         try:
             self._run_cmd(cmd)
