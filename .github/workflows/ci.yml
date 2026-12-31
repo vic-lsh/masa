@@ -192,7 +192,12 @@ jobs:
   pytest:
     needs: changes
     if: needs.changes.outputs.python == 'true'
-    runs-on: ubuntu-latest
+    # pygraphviz 1.14 (pinned in pyproject.toml) does not compile against the
+    # graphviz headers of ubuntu-26.04, which ubuntu-latest now points to: it
+    # passes an `unsigned int *` where gvRenderData expects a `size_t *`, and
+    # the newer compiler treats that as an error. Stay on 24.04 until
+    # pygraphviz is upgraded.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

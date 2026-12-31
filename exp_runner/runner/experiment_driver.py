@@ -78,6 +78,7 @@ class ExpDriver:
         # 3. Deploy, Run, Collect (wrapped in try/except)
         try:
             self._deploy_run_collect(config, policy, output_dir, ctx)
+            self._warn_on_few_requests(policy, output_dir)
 
         except (DeploymentError, LoadGenError) as e:
             logger.error(f"Workload execution failed: {e}")
@@ -172,6 +173,25 @@ class ExpDriver:
                 build_logs_dir=build_logs_dir,
                 executor=self.executor,
             )
+
+    # A load point whose result file holds almost no request still yields a
+    # plot. It usually means that the policy rejected nearly everything, for
+    # example Rajomon with parameters that do not fit the machine.
+    MIN_LOGGED_REQUESTS = 10
+
+    def _warn_on_few_requests(self, policy: str, output_dir: Path) -> None:
+        for result_file in sorted(output_dir.glob("r[0-9]*_*.csv")):
+            try:
+                with open(result_file) as f:
+                    rows = sum(1 for _ in f) - 1
+            except OSError:
+                continue
+            if rows < self.MIN_LOGGED_REQUESTS:
+                logger.warning(
+                    f"{result_file.name}: only {max(rows, 0)} requests logged for "
+                    f"policy {policy}. The policy may be rejecting almost every "
+                    f"request; for a Rajomon baseline see eval/tuning/README.md."
+                )
 
     def _log_failed_containers(self, ctx: WorkloadContext) -> None:
         """Checks for and logs failed containers during an error."""

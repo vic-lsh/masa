@@ -175,6 +175,8 @@ class OptimizerConfig:
     warmup_secs: int = 15
     duration_secs: int = 30
     output_path: Optional[Path] = None  # Where to write best params
+    use_k8s: bool = False  # Run every trial on the current Kubernetes cluster
+    study: Optional[str] = None  # Own folder per study: out/_opt_rajomon_<study>
 
 
 class RajomonOptimizer:
@@ -189,7 +191,11 @@ class RajomonOptimizer:
         self.repo_root = repo_root
 
         # Output paths
-        self.opt_out_dir = repo_root / "exp" / config.app / "out" / "_opt_rajomon"
+        # One folder per study. Without a study name all runs of an app share
+        # one Optuna database and continue each other, which is wrong when
+        # the experiment or the scheduling policy differs.
+        opt_dir_name = "_opt_rajomon" + (f"_{config.study}" if config.study else "")
+        self.opt_out_dir = repo_root / "exp" / config.app / "out" / opt_dir_name
         self.opt_out_dir.mkdir(parents=True, exist_ok=True)
 
         self.output_path = config.output_path or (self.opt_out_dir / "best_params.json")
@@ -316,7 +322,8 @@ class RajomonOptimizer:
 
     def _run_experiment(self, iteration: int, params: dict) -> float:
         """Run one experiment iteration and return the objective value."""
-        self._cleanup_stale_docker()
+        if not self.config.use_k8s:
+            self._cleanup_stale_docker()
 
         exp_name = f"_opt_rajomon_{iteration}"
         self._create_experiment_dir(iteration, params)
@@ -339,6 +346,7 @@ class RajomonOptimizer:
             rm_data=True,
             dry_run=False,
             smoke_test=False,
+            use_k8s=self.config.use_k8s,
         )
 
         try:

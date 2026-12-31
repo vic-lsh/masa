@@ -489,6 +489,11 @@ def cmd_optimize(args: argparse.Namespace) -> None:
 
     output_path = Path(args.output) if args.output else None
 
+    # --kind implies --k8s, as for the run command
+    if args.kind:
+        args.k8s = True
+        os.environ.setdefault("KIND_CLUSTER_NAME", "kind")
+
     config = OptimizerConfig(
         app=args.app,
         experiment_base=args.experiment_base,
@@ -498,6 +503,8 @@ def cmd_optimize(args: argparse.Namespace) -> None:
         penalty_weight=args.penalty_weight,
         warm_start_path=Path(args.warm_start) if args.warm_start else None,
         output_path=output_path,
+        use_k8s=args.k8s,
+        study=args.study,
     )
 
     optimizer = RajomonOptimizer(config, repo_root)
@@ -844,6 +851,21 @@ Examples:
     optimize_parser.add_argument(
         "--output",
         help="Path to write best params (default: exp/<app>/out/_opt_rajomon/best_params.json)",
+    )
+    optimize_parser.add_argument(
+        "--study",
+        help="Name of this study; results go to exp/<app>/out/_opt_rajomon_<study>/ "
+        "(use one per experiment and scheduling policy)",
+    )
+    optimize_parser.add_argument(
+        "--k8s",
+        action="store_true",
+        help="Run every trial on the current Kubernetes cluster",
+    )
+    optimize_parser.add_argument(
+        "--kind",
+        action="store_true",
+        help="Run on Kind (implies --k8s) and auto-load images",
     )
     optimize_parser.set_defaults(func=cmd_optimize)
 
